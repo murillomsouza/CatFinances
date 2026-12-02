@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Gato from "@/components/Gato";
 import { exigirUsuario } from "@/lib/sessao";
 import { sair } from "./actions";
@@ -16,6 +17,18 @@ export default async function Mais() {
           <p className="text-sm text-ink-soft">{usuario.email}</p>
         </div>
       </section>
+
+      <nav aria-label="Cadastros" className="space-y-2">
+        <Link
+          href="/categorias"
+          className="flex min-h-14 items-center gap-3 rounded-2xl bg-white p-3 font-bold"
+        >
+          <span className="text-2xl" aria-hidden="true">
+            🏷️
+          </span>
+          Categorias
+        </Link>
+      </nav>
 
       <form action={sair}>
         <button

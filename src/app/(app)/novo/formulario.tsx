@@ -150,6 +150,7 @@ export default function FormularioDespesa({
         </div>
       </Rotulo>
 
+<Link href="/categorias/nova?voltar=novo" className="-mt-2 inline-flex min-h-11 items-center text-sm font-bold underline">+ Nova categoria</Link>
       <Rotulo texto="Forma de pagamento">
         <div className="grid grid-cols-4 gap-2">
           {FORMAS.map((f) => (
