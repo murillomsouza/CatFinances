@@ -14,12 +14,27 @@ import { exigirUsuario } from "@/lib/sessao";
 const FORMAS = ["credito", "debito", "pix", "boleto"] as const;
 type Forma = (typeof FORMAS)[number];
 
+// Cria um lançamento novo. Se vier o campo "grupoId", refaz o lançamento que já existe.
 export async function salvarDespesa(
   _anterior: { erro?: string },
   formData: FormData,
 ): Promise<{ erro?: string }> {
   const usuario = await exigirUsuario();
   const texto = (nome: string) => String(formData.get(nome) ?? "").trim();
+
+  // Edição: o lançamento precisa existir. Guardamos quem criou e quando.
+  const grupoExistente = texto("grupoId");
+  let original: { criadoPorId: number; criadoEm: string } | undefined;
+  if (grupoExistente) {
+    original = db
+      .select({ criadoPorId: despesas.criadoPorId, criadoEm: despesas.criadoEm })
+      .from(despesas)
+      .where(eq(despesas.grupoId, grupoExistente))
+      .get();
+    if (!original) {
+      return { erro: "Esse lançamento não existe mais. Volte ao Início e confira a lista." };
+    }
+  }
 
   // Tudo é conferido de novo aqui no servidor: nunca confiamos só no formulário
   const valor = parseValor(texto("valor"));
@@ -74,8 +89,10 @@ export async function salvarDespesa(
     pago = texto("statusBoleto") === "pago";
   }
 
-  const grupoId = randomUUID();
+  const grupoId = grupoExistente || randomUUID();
+  // Na edição: apaga as linhas antigas e grava as novas, tudo ou nada
   db.transaction((tx) => {
+    if (grupoExistente) tx.delete(despesas).where(eq(despesas.grupoId, grupoId)).run();
     valores.forEach((valorDaParcela, i) => {
       tx.insert(despesas)
         .values({
@@ -91,7 +108,8 @@ export async function salvarDespesa(
           cartaoId,
           pagadorId,
           pago,
-          criadoPorId: usuario.id,
+          criadoPorId: original?.criadoPorId ?? usuario.id,
+          ...(original ? { criadoEm: original.criadoEm } : {}),
         })
         .run();
     });

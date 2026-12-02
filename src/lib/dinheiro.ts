@@ -30,3 +30,8 @@ export function formatarReais(centavos: number): string {
     centavos / 100,
   );
 }
+
+// Centavos para o campo de texto do formulário: 104111 vira "1041,11"
+export function centavosParaCampo(centavos: number): string {
+  return `${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`;
+}

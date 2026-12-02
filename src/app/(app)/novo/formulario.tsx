@@ -17,6 +17,20 @@ type Cartao = {
 };
 type Pessoa = { id: number; nome: string };
 
+// Valores de partida quando estamos editando um lançamento
+export type Inicial = {
+  valor: string;
+  descricao: string;
+  categoriaId: string;
+  forma: string;
+  cartaoId: string;
+  parcelas: string;
+  data: string;
+  vencimento: string;
+  statusBoleto: string;
+  pagador: string;
+};
+
 const FORMAS = [
   { valor: "credito", rotulo: "Crédito" },
   { valor: "debito", rotulo: "Débito" },
@@ -73,25 +87,31 @@ export default function FormularioDespesa({
   pessoas,
   usuarioId,
   hoje,
+  grupoId,
+  inicial,
 }: {
   categorias: Categoria[];
   cartoes: Cartao[];
   pessoas: Pessoa[];
   usuarioId: number;
   hoje: string; // "AAAA-MM-DD"
+  grupoId?: string; // só quando estamos editando
+  inicial?: Inicial;
 }) {
   const [estado, acao, pendente] = useActionState(salvarDespesa, {} as { erro?: string });
 
-  const [valor, setValor] = useState("");
-  const [descricao, setDescricao] = useState("");
-  const [categoriaId, setCategoriaId] = useState(String(categorias[0]?.id ?? ""));
-  const [forma, setForma] = useState(cartoes.length > 0 ? "credito" : "pix");
-  const [cartaoId, setCartaoId] = useState(String(cartoes[0]?.id ?? ""));
-  const [parcelas, setParcelas] = useState("1");
-  const [data, setData] = useState(hoje);
-  const [vencimento, setVencimento] = useState(hoje);
-  const [statusBoleto, setStatusBoleto] = useState("pendente");
-  const [pagador, setPagador] = useState(String(usuarioId));
+  const [valor, setValor] = useState(inicial?.valor ?? "");
+  const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
+  const [categoriaId, setCategoriaId] = useState(
+    inicial?.categoriaId ?? String(categorias[0]?.id ?? ""),
+  );
+  const [forma, setForma] = useState(inicial?.forma ?? (cartoes.length > 0 ? "credito" : "pix"));
+  const [cartaoId, setCartaoId] = useState(inicial?.cartaoId || String(cartoes[0]?.id ?? ""));
+  const [parcelas, setParcelas] = useState(inicial?.parcelas ?? "1");
+  const [data, setData] = useState(inicial?.data ?? hoje);
+  const [vencimento, setVencimento] = useState(inicial?.vencimento ?? hoje);
+  const [statusBoleto, setStatusBoleto] = useState(inicial?.statusBoleto ?? "pendente");
+  const [pagador, setPagador] = useState(inicial?.pagador ?? String(usuarioId));
 
   // Prévia da fatura (só no crédito): o servidor refaz o mesmo cálculo ao salvar
   const cartao = cartoes.find((c) => String(c.id) === cartaoId);
@@ -106,6 +126,8 @@ export default function FormularioDespesa({
 
   return (
     <form action={acao} className="space-y-5">
+      {grupoId && <input type="hidden" name="grupoId" value={grupoId} />}
+
       <Rotulo texto="Valor (R$)">
         <input
           name="valor"
@@ -114,7 +136,7 @@ export default function FormularioDespesa({
           autoComplete="off"
           placeholder="0,00"
           required
-          autoFocus
+          autoFocus={!grupoId}
           value={valor}
           onChange={(e) => setValor(e.target.value)}
           className={`${estiloCampo} font-display text-2xl`}
@@ -150,7 +172,15 @@ export default function FormularioDespesa({
         </div>
       </Rotulo>
 
-<Link href="/categorias/nova?voltar=novo" className="-mt-2 inline-flex min-h-11 items-center text-sm font-bold underline">+ Nova categoria</Link>
+      {!grupoId && (
+        <Link
+          href="/categorias/nova?voltar=novo"
+          className="-mt-2 inline-flex min-h-11 items-center text-sm font-bold underline"
+        >
+          + Nova categoria
+        </Link>
+      )}
+
       <Rotulo texto="Forma de pagamento">
         <div className="grid grid-cols-4 gap-2">
           {FORMAS.map((f) => (
@@ -302,7 +332,7 @@ export default function FormularioDespesa({
         disabled={pendente}
         className="min-h-12 w-full rounded-full bg-blush-400 font-bold disabled:opacity-60"
       >
-        {pendente ? "Salvando..." : "Salvar gasto"}
+        {pendente ? "Salvando..." : grupoId ? "Salvar alterações" : "Salvar gasto"}
       </button>
     </form>
   );

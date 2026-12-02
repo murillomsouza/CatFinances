@@ -110,7 +110,10 @@ export default async function Inicio() {
         </section>
       ) : (
         <section className="space-y-3">
-          <h2 className="font-display text-lg">Últimos lançamentos</h2>
+          <div>
+            <h2 className="font-display text-lg">Últimos lançamentos</h2>
+            <p className="text-xs text-ink-soft">Toque em um lançamento para editar.</p>
+          </div>
           <ul className="space-y-2">
             {lancamentos.map((l) => (
               <li key={l.grupoId} className="flex items-center gap-3 rounded-2xl bg-white p-3">
@@ -118,8 +121,10 @@ export default async function Inicio() {
                   {l.emoji}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{l.descricao}</p>
-                  <p className="text-xs text-ink-soft">{detalhe(l)}</p>
+                  <Link href={`/lancamentos/${l.grupoId}`} className="block">
+                    <p className="truncate font-bold">{l.descricao}</p>
+                    <p className="text-xs text-ink-soft">{detalhe(l)}</p>
+                  </Link>
                   {l.forma === "boleto" && <AlternarBoleto grupoId={l.grupoId} pago={l.pago} />}
                 </div>
                 <p className="shrink-0 font-display">
