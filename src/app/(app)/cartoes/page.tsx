@@ -41,7 +41,7 @@ export default async function Cartoes() {
             return (
               <li key={c.id}>
                 <Link
-                  href={`/cartoes/${c.id}`}
+                  href={`/cartoes/${c.id}/faturas`}
                   className="orelhas block space-y-1 rounded-3xl bg-blush-100 p-4"
                 >
                   <p className="font-display text-lg">{c.nome}</p>

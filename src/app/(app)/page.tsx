@@ -1,5 +1,6 @@
 import { desc, eq, like, sql } from "drizzle-orm";
 import Link from "next/link";
+import AlternarBoleto from "@/components/AlternarBoleto";
 import ExcluirLancamento from "@/components/ExcluirLancamento";
 import Gato from "@/components/Gato";
 import { db } from "@/db";
@@ -119,6 +120,7 @@ export default async function Inicio() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{l.descricao}</p>
                   <p className="text-xs text-ink-soft">{detalhe(l)}</p>
+                  {l.forma === "boleto" && <AlternarBoleto grupoId={l.grupoId} pago={l.pago} />}
                 </div>
                 <p className="shrink-0 font-display">
                   {l.totalParcelas > 1 ? `${l.totalParcelas}x ` : ""}
